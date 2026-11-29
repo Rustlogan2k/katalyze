@@ -1,0 +1,124 @@
+Commit-hash map
+===============
+
+This public repository's history was filtered on 2026-11-30 to leave out two files that
+hold other people's personal details (the thesis under thesis/ and the slide deck
+Katalyze_Final_Review.pptx). Nothing else was changed. Every commit's content, author and
+date are as originally recorded, but commits after 2026-10-22 have new hashes.
+
+Files, workflow comments and the papers cite the original hashes (for example 8027edf).
+Find the commit a cited hash now has here:
+
+    grep ^8027edf COMMIT_MAP.txt
+
+Columns: original hash, hash in this repository. "removed" marks a commit that touched only
+the two left-out files.
+
+01ebf198fa2a 2796b78540b9
+07f7028e3b1b cea845d3e541
+080429bfec5b removed
+0b5a3d70c967 acda8717c02f
+0ddb19a109dc 4a34f260c734
+0e372d38ea20 440a8194b3d6
+181af365a398 6e25f69b3cfc
+1c7ee7d8fed9 a6f46755179a
+2469eb6dbde9 b7fe2a0c935c
+25b7be440111 6637311e42c2
+25dc25070f13 a4887b8dc1aa
+26cc05acb003 904ede0a631e
+274fe42d6c2e 1892bc9bae0c
+2835468fa1a7 3118385b0800
+29687d768fe3 536cc4cd6c00
+29e820daf9a1 a4be0c265c61
+2d0d3ac73907 f5fa468bd72c
+2db5fa1009e6 removed
+3a61a7985e98 68215752caba
+3d00fde9a475 removed
+3d892ecb4393 8a896096866f
+3f7d8865f7ae 630a85b1e59a
+3fb334c3e06a c9ba33313d12
+41152584fe6d 1ea3455d92c7
+45b6ebc7543a 65e67151bf06
+45bc822e946b 578e8a4ebeb0
+48e3f921963c febf9af32203
+49dce966dc33 559bf84f75f4
+4accc11fa8b2 296407972c80
+4cb42aa8a911 f79c530b4f9d
+519484ddaf4c 5c2d12bfc96c
+55cf430fe937 003516ef1852
+57286e2f3b81 1175664199be
+583d042162e8 b318b63378b7
+585a2b7b8485 0126dcf39097
+58f8ef350a16 6eef9f7f8f91
+59c0c45fe3bf 1dae1571517f
+5cd03381b677 799442309875
+5fa843e57841 165c95af474f
+6132d5a3fc21 851bc1547366
+61b068e14bb7 aac220e3f3b3
+63c4d9ae0623 a4eeee811480
+664c75477748 a009fdc0ed2d
+698a172974b5 d5cb4d03c05a
+6f8b15fc0215 706c14026df0
+713f0b1a28bd 363bfb28356b
+7163060b618a bee0aa9787f2
+71fc0b662e58 113435c0cb1d
+731cb1982c91 14155a245464
+75bb8c1b7227 7c6a73d6cdf5
+760873dfd8c4 116689b5fe5d
+764ce19d81da removed
+76856b2ef216 f4837971dc53
+7d480901715e f2549c2ae44d
+7e1377912aad 213ea2abae10
+7e31b2a4d978 1c70fa8dd9d2
+8027edf286c6 cd79a7a3698c
+82ad8b1eb579 f51b167f5676
+86325b92052c 295e54097eb1
+8704e19625f2 bbe9bf88cc78
+87d72ec4d008 6a1f8348d438
+8dd8b93fc4f9 40a674452ebd
+909a34f9429e 588ed8502db9
+9206432c8a9b removed
+96d2fee4aeac ed4d6542bb04
+96d30efe806b 95d0b3dbb72b
+9c29ada60710 1515fca72c5a
+a1d56f44c9e8 696717ebaead
+a72a57bc99d5 6dc4970c03be
+ae9007c9eb5e e7a84b544ff0
+af7e7c16a11c a68e568f0a4c
+b23e279aa7fe 8615ee04357e
+b40f82834961 ac1c321afebe
+b62afeda0d53 dbf1a9fdfd2c
+b6cedd262710 9271ee6b8f13
+b764defa5039 255bbb67d90d
+c001ee63ffc7 df0fdac71acd
+c0507f129ebc fbb8820f4168
+c1246d06ab17 9d9f98d0bd8a
+c159db0a6ab3 afbeb41acd2d
+c25e293ee535 effa6d74f1fd
+c2e6f3b8576d 8e0cbabd13bb
+c5180380d340 61c99616c550
+c9993b0eaf5e 7a7f8e6d24b7
+cb51564be24e 63decda10630
+cce3c20ee25d 69be9a13ed42
+ccea4611b89c e187eca32af9
+cf84e905bcd6 fc09731eb799
+d0208343ba31 6c7e44da15a7
+d1c793f31a93 6f7cd94b0cd8
+d370dd25c015 removed
+dd5cc5310150 2cf44a0fb26b
+df1e979af838 f315c24c3bdc
+e29348dbfb25 bd49f5114673
+e353425621fc 4cb512cdd60c
+e6b7ed0f32f8 1dc8e6c3a75f
+ea264257af37 8d9b6805ca3d
+eebf22199de4 8ba557bfcadb
+ef224f7ca1dc a9777d38e241
+f32c344b794e e7d78bd1d1fc
+f389f1cf9de5 1aec42f14000
+f516172b7680 d47e254f4780
+f5f5a571522d 5e7f7919e2f9
+f8713e154403 removed
+f967257091cb 938feb042de0
+fa6ff88d6360 38434fe38d77
+fda47e1e6328 removed
+ff29a20e8415 removed
