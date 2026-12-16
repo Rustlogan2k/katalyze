@@ -81,6 +81,12 @@
 #     applications (no ZAP, no scan); then one smoke job per front end on Juice Shop and DVNA
 #     with 3-minute navigation and 5-minute scans. A smoke run may change the harness only
 #     if it fails to run, never because of what it found; any such change is disclosed.
+#   - Smoke run 49740242263 (6 jobs): five ran (both explorers signed in to DVNA in every
+#     episode; none hung). DVNA with ZAP's crawlers failed before navigating: after the
+#     sign-in through ZAP, ZAP held no HTTP session, because it recognises only common
+#     session cookie names and DVNA's is Express's connect.sid. Fixed (disclosed): an
+#     application's spec may name its session cookie ("session_token"), which is declared to
+#     ZAP before the sign-in; only DVNA's names one. Re-checked by one smoke job (DVNA, zap).
 #
 # Every job gets a fresh ZAP (-silent: no update checks, so every run uses the add-ons
 # bundled in the image) and a fresh application container. A push to branch sec-gha runs
@@ -102,8 +108,8 @@ jobs:
     steps:
       - id: plan
         env:
-          APPS: "juiceshop dvna"
-          FRONTS: "katalyze zap random"
+          APPS: "dvna"
+          FRONTS: "zap"
           SEEDS: "0"
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"

@@ -1769,6 +1769,7 @@
    }
   ],
   "logout": "http://dvna:9090/logout.*",
+  "session_token": "connect.sid",
   "vulnerabilities": [
    {
     "id": "DV-01",

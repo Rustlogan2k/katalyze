@@ -69,6 +69,13 @@ class Zap:
     def sessions(self, site: str) -> list[dict]:
         return self.call("httpSessions", "view", "sessions", site=site).get("sessions", [])
 
+    def add_session_token(self, site: str, token: str) -> None:
+        """Tell ZAP that cookie `token` carries the session on `site`. ZAP recognises only
+        common names by default (PHPSESSID, JSESSIONID, sid, ...); DVNA's Express session
+        cookie, connect.sid, is not one, so ZAP saw no HTTP session after the sign-in
+        (smoke run 49740242263, disclosed)."""
+        self.call("httpSessions", "action", "addSessionToken", site=site, sessionToken=token)
+
     def activate_latest_session(self, site: str) -> str | None:
         """Make the most recent HTTP session ZAP saw on `site` the active one, so its spider
         and active scanner send that session's tokens (a sign-in made through the proxy)."""

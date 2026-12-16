@@ -369,6 +369,9 @@ def run(app_name: str, front: str, seed: int, explore_min: float, scan_min: int,
     session = None
     if front == "zap":
         if login:
+            if app.get("session_token"):
+                # Before the sign-in, so ZAP builds the HTTP session from its response.
+                zap.add_session_token(site, app["session_token"])
             browse_through_zap(zap, url, login, check_signed_in=True)
             session = zap.activate_latest_session(site)
             if session is None:
