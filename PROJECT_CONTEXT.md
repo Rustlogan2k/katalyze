@@ -9,7 +9,7 @@ Last updated: 2026-11-30.
 
 ---
 
-## 0. Read this first — where the project stands (2026-11-30)
+## 0. Read this first — where the project stands (2026-12-16)
 
 > **All experiments are complete (2026-11-30).** This box supersedes the 2026-10-26 box
 > below, which is kept as history. Exploration tuning stopped on 2026-11-10 (owner's decision);
@@ -44,6 +44,12 @@ Last updated: 2026-11-30.
 >   `_pub` 22/24, `_v5` 18/24, random 15/24. The primary `_v5`-vs-random comparison is
 >   inconclusive; `_pub` was faster than `_v5` on all eight applications (log-rank
 >   p = 0.011), with longer episodes as a confound.
+>   - Follow-up RQ4c (2026-12-16, protocol `rq4c-2026-12-16` fixed before its runs; 2x2 agent
+>     x episode length, seeds 5-9, `runs/faults-dec`, run 49740234750): at equal 100-step
+>     episodes `_pub` vs `_v5_ep100` is inconclusive (median dRMST +84, 95% CI [-52, +150],
+>     log-rank p = 0.34). Longer episodes were faster for both agents (`_v5`: -440
+>     [-624, -32]; `_pub`: -161 [-764, -100]; log-rank p = 0.090 / 0.055). The `_pub` lead
+>     is the episode length, not the learner.
 > - **Security study** (`src/web_testing_agent/security/`, `.github/workflows/security.yml`):
 >   ZAP 2.17 with its default scanners fixed; only the navigation front end changes.
 >   - WackoPicko: 3.0 documented vulnerabilities per run after Katalyze's explorer against
@@ -53,6 +59,15 @@ Last updated: 2026-11-30.
 >     open only from one drop-down list; the explorer reached 2 of 127, ZAP's spiders 0.
 >   - Two earlier bWAPP batches are invalid (harness faults, fixed in `2469eb6`, `9c29ada`,
 >     `e29348d`) and disclosed in `security.yml`.
+>   - Second study (2026-12-16, fixed before its runs in `security.yml`; run 49745865707,
+>     `runs/sec-dec`): random-navigation control (`random_v5`), Juice Shop v20.5.0 and DVNA
+>     added, 10 runs per front end, strict rule. Pooled primary (stratified permutation,
+>     Holm): Katalyze vs ZAP +0.002, Katalyze vs random +0.006, both p = 1.00. Per app,
+>     Katalyze beats ZAP on WackoPicko (1.5 vs 0.6, p = .004), bWAPP (0.6 vs 0.0, p = .005)
+>     and Juice Shop (1.9 vs 1.0, p = .001), loses on DVNA (2.9 vs 4.0); random equals
+>     Katalyze everywhere. The gain is a browser working the forms, not the exploration
+>     strategy. One job (Juice Shop, random, seed 13) failed at start-up (apt 403) and was
+>     rerun once with the same seed, as the protocol says.
 > - **Papers:** an empirical study of the above and a separate security paper, kept outside
 >   this repository until submission.
 >

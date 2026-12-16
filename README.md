@@ -329,9 +329,14 @@ $PY scripts/run_cost.py
 $PY scripts/rq4_failures.py hybrid_final_v5
 $PY -m web_testing_agent.hybrid.analyze --runs runs/faults-final/* --out <dir outside the repo> \
     --protocol rq4b-2026-11-26
+# RQ4 follow-up: agent x episode length on the seeded faults (protocol fixed before the runs)
+$PY -m web_testing_agent.hybrid.analyze --runs runs/faults-dec/* --out <dir outside the repo> \
+    --protocol rq4c-2026-12-16
 # Security study tables (WackoPicko, bWAPP)
 $PY scripts/security/summarize.py runs/sec-final --app wackopicko
 $PY scripts/security/summarize.py runs/sec-final-bwapp2 --app bwapp
+# Second security study: random control, Juice Shop, DVNA, pooled permutation test
+$PY scripts/security/summarize.py runs/sec-dec --pooled
 ```
 
 To re-run the experiments themselves, each study has a workflow in `.github/workflows/`
