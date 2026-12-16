@@ -86,7 +86,8 @@
 #     sign-in through ZAP, ZAP held no HTTP session, because it recognises only common
 #     session cookie names and DVNA's is Express's connect.sid. Fixed (disclosed): an
 #     application's spec may name its session cookie ("session_token"), which is declared to
-#     ZAP before the sign-in; only DVNA's names one. Re-checked by one smoke job (DVNA, zap).
+#     ZAP before the sign-in; only DVNA's names one. Re-checked by one smoke job (DVNA, zap;
+#     run 49743606534): ZAP activated the session and crawled signed in.
 #
 # Every job gets a fresh ZAP (-silent: no update checks, so every run uses the add-ons
 # bundled in the image) and a fresh application container. A push to branch sec-gha runs
@@ -108,9 +109,9 @@ jobs:
     steps:
       - id: plan
         env:
-          APPS: "dvna"
-          FRONTS: "zap"
-          SEEDS: "0"
+          APPS: "wackopicko bwapp juiceshop dvna"
+          FRONTS: "katalyze zap random"
+          SEEDS: "10 11 12 13 14 15 16 17 18 19"
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import itertools, json, os
@@ -128,8 +129,8 @@ jobs:
       max-parallel: 20
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
-      EXPLORE_MIN: "3"
-      SCAN_MIN: "5"
+      EXPLORE_MIN: "30"
+      SCAN_MIN: "60"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
