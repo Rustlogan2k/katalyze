@@ -13,6 +13,9 @@ Front ends (equal navigation budget `--explore-min`):
             on the application's start URL: how ZAP is normally run, unauthenticated.
   katalyze  the tester's explorer (`--arm`, default hybrid_final_v5, unchanged) from the same
             start URL, unauthenticated, its browser routed through ZAP.
+  random    the same browser, action space, sign-in and budget as katalyze, choosing each
+            action uniformly at random (arm `random_v5`; added 2026-12-16): the control for
+            "Katalyze only browses for longer than ZAP's crawlers".
 
 Signed-in condition (`--auth`, for applications with a "login" macro in their spec): both
 front ends get the same account. Katalyze runs the macro at every episode start (its usual
@@ -36,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from collections import Counter
 from pathlib import Path
@@ -79,17 +83,35 @@ def site_root(url: str) -> str:
     return f"{parts.scheme}://{parts.netloc}"
 
 
+def _on_path(vuln: dict, path: str) -> bool:
+    """A documented vulnerability's pages: exact `paths`, or `path_pattern` (a regular
+    expression the whole path must match) for an endpoint with an id in its path, such as
+    Juice Shop's /rest/track-order/<id>. Added 2026-12-16 for the new applications; every
+    earlier application lists exact paths only, which match as before."""
+    if path in vuln["paths"]:
+        return True
+    pattern = vuln.get("path_pattern")
+    return bool(pattern) and re.fullmatch(pattern, path) is not None
+
+
 def score(alerts: list[dict], vulnerabilities: list[dict]) -> dict:
-    """Which documented vulnerabilities the alerts find, and the alerts left over."""
+    """Which documented vulnerabilities the alerts find, and the alerts left over.
+
+    `found` is the pre-set rule (class, page, and the documented parameter when there is
+    one). `found_strict` (added 2026-12-16; the primary rule of the December batch) also
+    requires a matched alert that names a parameter: the paper's post-hoc strict rule,
+    which summarize.py had computed from the five alerts kept per vulnerability, here from
+    all of them."""
     alerts = [a for a in alerts if a.get("confidence") != "False Positive"]
     found, used = {}, set()
     for vuln in vulnerabilities:
         hits = [i for i, a in enumerate(alerts)
-                if _cwe(a) in vuln["cwe"] and _path(a.get("url", "")) in vuln["paths"]
+                if _cwe(a) in vuln["cwe"] and _on_path(vuln, _path(a.get("url", "")))
                 and (not vuln.get("param") or a.get("param") == vuln["param"])]
         used.update(hits)
         found[vuln["id"]] = {
             "found": bool(hits), "detectable": vuln["detectable"], "title": vuln["title"],
+            "found_strict": any(alerts[i].get("param") for i in hits),
             "alerts": [{k: alerts[i].get(k) for k in ("pluginId", "alert", "risk",
                                                        "confidence", "url", "param")}
                        for i in hits[:5]],
@@ -104,6 +126,7 @@ def score(alerts: list[dict], vulnerabilities: list[dict]) -> dict:
     return {
         "found": sum(f["found"] for f in found.values()),
         "found_detectable": sum(found[v["id"]]["found"] for v in detectable),
+        "found_detectable_strict": sum(found[v["id"]]["found_strict"] for v in detectable),
         "detectable": len(detectable),
         "documented": len(vulnerabilities),
         "by_vulnerability": found,
@@ -271,8 +294,13 @@ def run_abandoning_after(fn, timeout_s: float) -> bool:  # noqa: ANN001 - a call
     return False
 
 
+#: The `random` front end's arm: hybrid_final_v5's action space, uniform random choice.
+RANDOM_ARM = "random_v5"
+
+
 def explore_with_katalyze(zap: Zap, url: str, explore_s: float, arm: str, seed: int,
-                          app: str, login: list[dict] | None = None) -> dict:
+                          app: str, login: list[dict] | None = None,
+                          front: str = "katalyze") -> dict:
     from ..benchmark import make_env, run_hunt
     from ..hybrid.external import UNLIMITED, ExternalConfig, NullMonitor
     from ..hybrid.run import ARMS, HybridJob, _policy, _settings
@@ -302,7 +330,7 @@ def explore_with_katalyze(zap: Zap, url: str, explore_s: float, arm: str, seed: 
             env.close()
 
     hung = run_abandoning_after(explore, explore_s + HANG_GRACE_S)
-    navigation = {"front": "katalyze", "arm": arm, "hung": hung}
+    navigation = {"front": front, "arm": arm, "hung": hung}
     hunt = box.get("hunt") or {}
     navigation.update({
         "explore_s": round(time.monotonic() - started, 1),
@@ -346,9 +374,10 @@ def run(app_name: str, front: str, seed: int, explore_min: float, scan_min: int,
             if session is None:
                 raise RuntimeError("the sign-in through ZAP left no HTTP session to activate")
         navigation = explore_with_zap(zap, url, explore_min * 60)
-    elif front == "katalyze":
-        navigation = explore_with_katalyze(zap, url, explore_min * 60, arm, seed, app_name,
-                                           login=login)
+    elif front in ("katalyze", "random"):
+        navigation = explore_with_katalyze(
+            zap, url, explore_min * 60, RANDOM_ARM if front == "random" else arm, seed,
+            app_name, login=login, front=front)
     else:
         raise SystemExit(f"unknown front end {front}")
     navigation["auth"] = bool(login)
@@ -367,6 +396,11 @@ def run(app_name: str, front: str, seed: int, explore_min: float, scan_min: int,
         # and how many of the paths the documented vulnerabilities sit on it holds.
         "documented_paths_reached": len(documented & set(paths)),
         "documented_paths": len(documented),
+        # Added 2026-12-16 (descriptive): detectable documented vulnerabilities with at least
+        # one of their pages in the site tree before the scan, `path_pattern` included.
+        "detectable_reached": sum(
+            any(_on_path(v, p) for p in paths)
+            for v in app["vulnerabilities"] if v["detectable"]),
         "path_list": paths,
     }
     scan_started = time.monotonic()
@@ -398,7 +432,7 @@ def run(app_name: str, front: str, seed: int, explore_min: float, scan_min: int,
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--app", required=True)
-    parser.add_argument("--front", choices=("zap", "katalyze"), required=True)
+    parser.add_argument("--front", choices=("zap", "katalyze", "random"), required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--arm", default="hybrid_final_v5")
     parser.add_argument("--explore-min", type=float, default=20)

@@ -1694,5 +1694,1762 @@
     "detectable": false
    }
   ]
+ },
+ "dvna": {
+  "image": "appsecco/dvna:sqlite",
+  "port": 9090,
+  "url": "http://dvna:9090/login",
+  "role": "held-out",
+  "source": "DVNA (appsecco), image appsecco/dvna:sqlite: its documentation's solution pages (docs/solution/*.md in the image), one entry per documented vulnerability; page and parameter from the documentation and core/appHandler.js, read 2026-12-16 before any scan; detectable by the class table of scripts/security/bwapp_truth.py (2026-11-26)",
+  "condition": "auth",
+  "init": [
+   {
+    "path": "/register",
+    "macro": [
+     {
+      "type": "TYPE",
+      "id": "register_name",
+      "params": {
+       "value": "Scanner One"
+      }
+     },
+     {
+      "type": "TYPE",
+      "id": "register_login",
+      "params": {
+       "value": "scanner1"
+      }
+     },
+     {
+      "type": "TYPE",
+      "id": "register_email",
+      "params": {
+       "value": "scanner1@example.com"
+      }
+     },
+     {
+      "type": "TYPE",
+      "id": "register_password",
+      "params": {
+       "value": "scanner1pw"
+      }
+     },
+     {
+      "type": "TYPE",
+      "id": "register_passwordConfirmation",
+      "params": {
+       "value": "scanner1pw"
+      }
+     },
+     {
+      "type": "CLICK",
+      "id": "register_0"
+     }
+    ]
+   }
+  ],
+  "login": [
+   {
+    "type": "TYPE",
+    "id": "login_login",
+    "params": {
+     "value": "scanner1"
+    }
+   },
+   {
+    "type": "TYPE",
+    "id": "login_password",
+    "params": {
+     "value": "scanner1pw"
+    }
+   },
+   {
+    "type": "CLICK",
+    "id": "login_0"
+   }
+  ],
+  "logout": "http://dvna:9090/logout.*",
+  "vulnerabilities": [
+   {
+    "id": "DV-01",
+    "title": "SQL Injection (User Search)",
+    "cwe": [
+     89
+    ],
+    "paths": [
+     "/app/usersearch"
+    ],
+    "detectable": true,
+    "param": "login"
+   },
+   {
+    "id": "DV-02",
+    "title": "Command Injection (Connectivity Test)",
+    "cwe": [
+     78
+    ],
+    "paths": [
+     "/app/ping"
+    ],
+    "detectable": true,
+    "param": "address"
+   },
+   {
+    "id": "DV-03",
+    "title": "Insecure Reset Password",
+    "cwe": [
+     640
+    ],
+    "paths": [
+     "/resetpw"
+    ],
+    "detectable": false
+   },
+   {
+    "id": "DV-04",
+    "title": "Insecure Session Secret",
+    "cwe": [
+     798
+    ],
+    "paths": [],
+    "detectable": false,
+    "note": "configuration (server.js)"
+   },
+   {
+    "id": "DV-05",
+    "title": "Hashed Passwords Disclosed (Admin API)",
+    "cwe": [
+     200
+    ],
+    "paths": [
+     "/app/admin/usersapi"
+    ],
+    "detectable": false,
+    "note": "the image serves the API at /app/admin/usersapi (routes/app.js)"
+   },
+   {
+    "id": "DV-06",
+    "title": "Logging of sensitive information",
+    "cwe": [
+     532
+    ],
+    "paths": [],
+    "detectable": false,
+    "note": "configuration"
+   },
+   {
+    "id": "DV-07",
+    "title": "XML External Entities (Bulk Import)",
+    "cwe": [
+     611
+    ],
+    "paths": [
+     "/app/bulkproducts"
+    ],
+    "detectable": true
+   },
+   {
+    "id": "DV-08",
+    "title": "Unauthorized Access to Users API",
+    "cwe": [
+     285
+    ],
+    "paths": [
+     "/app/admin/usersapi"
+    ],
+    "detectable": false
+   },
+   {
+    "id": "DV-09",
+    "title": "Application sends Stack Trace (calculator)",
+    "cwe": [
+     209
+    ],
+    "paths": [
+     "/app/calc"
+    ],
+    "detectable": false
+   },
+   {
+    "id": "DV-10",
+    "title": "X-Powered-By header",
+    "cwe": [
+     200
+    ],
+    "paths": [],
+    "detectable": false,
+    "note": "every response"
+   },
+   {
+    "id": "DV-11",
+    "title": "Reflected XSS in Search Query",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/app/products"
+    ],
+    "detectable": true,
+    "param": "name"
+   },
+   {
+    "id": "DV-12",
+    "title": "Stored XSS in Product Listing",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/app/modifyproduct",
+     "/app/products"
+    ],
+    "detectable": true,
+    "note": "stored through the product form (name, code, tags), shown in the listing"
+   },
+   {
+    "id": "DV-13",
+    "title": "Insecure Deserialization (Legacy Bulk Import)",
+    "cwe": [
+     502
+    ],
+    "paths": [
+     "/app/bulkproductslegacy"
+    ],
+    "detectable": false
+   },
+   {
+    "id": "DV-14",
+    "title": "mathjs Remote Code Execution (calculator)",
+    "cwe": [
+     94
+    ],
+    "paths": [
+     "/app/calc"
+    ],
+    "detectable": true,
+    "param": "eqn",
+    "note": "code injection through mathjs.eval: CWE-94, a row of the class table"
+   },
+   {
+    "id": "DV-15",
+    "title": "Insufficient Logging and Monitoring",
+    "cwe": [
+     778
+    ],
+    "paths": [],
+    "detectable": false,
+    "note": "application-wide"
+   },
+   {
+    "id": "DV-16",
+    "title": "CSRF in Add/Edit product, User Edit",
+    "cwe": [
+     352
+    ],
+    "paths": [
+     "/app/modifyproduct",
+     "/app/useredit"
+    ],
+    "detectable": false
+   },
+   {
+    "id": "DV-17",
+    "title": "Unvalidated Redirects and Forwards",
+    "cwe": [
+     601
+    ],
+    "paths": [
+     "/app/redirect"
+    ],
+    "detectable": true,
+    "param": "url"
+   }
+  ]
+ },
+ "juiceshop": {
+  "image": "bkimminich/juice-shop:v20.5.0",
+  "port": 3000,
+  "env": {
+   "NODE_ENV": "unsafe"
+  },
+  "url": "http://juiceshop:3000/",
+  "role": "held-out",
+  "source": "OWASP Juice Shop v20.5.0, its challenge list (data/static/challenges.yml in the image), run with NODE_ENV=unsafe so every challenge is enabled; built by scripts/security/juiceshop_truth.py (2026-12-16, before any scan)",
+  "vulnerabilities": [
+   {
+    "id": "JS-SQLI-LOGIN",
+    "title": "Login Admin / Login Bender / Login Jim / Ephemeral Accountant",
+    "cwe": [
+     89
+    ],
+    "paths": [
+     "/rest/user/login"
+    ],
+    "detectable": true,
+    "challenges": [
+     "loginAdminChallenge",
+     "loginBenderChallenge",
+     "loginJimChallenge",
+     "ephemeralAccountantChallenge"
+    ],
+    "note": "routes/login.ts: the email is interpolated into the sign-in query",
+    "param": "email"
+   },
+   {
+    "id": "JS-SQLI-SEARCH",
+    "title": "Christmas Special / Database Schema / User Credentials",
+    "cwe": [
+     89
+    ],
+    "paths": [
+     "/rest/products/search"
+    ],
+    "detectable": true,
+    "challenges": [
+     "christmasSpecialChallenge",
+     "dbSchemaChallenge",
+     "unionSqlInjectionChallenge"
+    ],
+    "note": "routes/search.ts: q is interpolated into the product query",
+    "param": "q"
+   },
+   {
+    "id": "JS-XSS-DOM",
+    "title": "DOM XSS / Bonus Payload",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/"
+    ],
+    "detectable": true,
+    "challenges": [
+     "localXssChallenge",
+     "xssBonusChallenge"
+    ],
+    "note": "client-side: the search page (/#/search?q=) renders q unsanitised",
+    "param": "q"
+   },
+   {
+    "id": "JS-XSS-REFLECTED",
+    "title": "Reflected XSS",
+    "cwe": [
+     79
+    ],
+    "paths": [],
+    "detectable": true,
+    "challenges": [
+     "reflectedXssChallenge"
+    ],
+    "note": "routes/trackOrder.ts: the order id is returned and rendered by the track-result page",
+    "path_pattern": "/rest/track-order/[^/]+"
+   },
+   {
+    "id": "JS-XSS-API",
+    "title": "API-only XSS",
+    "cwe": [
+     79
+    ],
+    "paths": [],
+    "detectable": true,
+    "challenges": [
+     "restfulXssChallenge"
+    ],
+    "note": "server.ts: PUT /api/Products/:id is not protected; the description is rendered",
+    "path_pattern": "/api/Products/[^/]+",
+    "param": "description"
+   },
+   {
+    "id": "JS-XSS-USER",
+    "title": "Client-side XSS Protection",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/api/Users"
+    ],
+    "detectable": true,
+    "challenges": [
+     "persistedXssUserChallenge"
+    ],
+    "note": "registration email, validated only in the browser, rendered in the admin page",
+    "param": "email"
+   },
+   {
+    "id": "JS-XSS-FEEDBACK",
+    "title": "Server-side XSS Protection",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/api/Feedbacks"
+    ],
+    "detectable": true,
+    "challenges": [
+     "persistedXssFeedbackChallenge"
+    ],
+    "note": "feedback comment, sanitised by a vulnerable sanitize-html, rendered in the admin page",
+    "param": "comment"
+   },
+   {
+    "id": "JS-XSS-HEADER",
+    "title": "HTTP-Header XSS",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/rest/saveLoginIp"
+    ],
+    "detectable": true,
+    "challenges": [
+     "httpHeaderXssChallenge"
+    ],
+    "note": "routes/saveLoginIp.ts: the True-Client-IP header is stored and rendered",
+    "param": "True-Client-IP"
+   },
+   {
+    "id": "JS-XSS-PROFILE",
+    "title": "CSP Bypass",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/profile"
+    ],
+    "detectable": true,
+    "challenges": [
+     "usernameXssChallenge"
+    ],
+    "note": "routes/userProfile.ts: the username on the legacy profile page, CSP injectable",
+    "param": "username"
+   },
+   {
+    "id": "JS-XSS-VIDEO",
+    "title": "Video XSS",
+    "cwe": [
+     79
+    ],
+    "paths": [
+     "/promotion"
+    ],
+    "detectable": true,
+    "challenges": [
+     "videoXssChallenge"
+    ],
+    "note": "routes/videoHandler.ts: subtitles written through the file upload are inlined"
+   },
+   {
+    "id": "JS-XXE",
+    "title": "XXE Data Access / XXE DoS",
+    "cwe": [
+     611
+    ],
+    "paths": [
+     "/file-upload"
+    ],
+    "detectable": true,
+    "challenges": [
+     "xxeFileDisclosureChallenge",
+     "xxeDosChallenge"
+    ],
+    "note": "routes/fileUpload.ts: XML uploads parsed with external entities"
+   },
+   {
+    "id": "JS-ZIPSLIP",
+    "title": "Arbitrary File Write",
+    "cwe": [
+     22
+    ],
+    "paths": [
+     "/file-upload"
+    ],
+    "detectable": true,
+    "challenges": [
+     "fileWriteChallenge"
+    ],
+    "note": "routes/fileUpload.ts: zip entries extracted to their own (traversing) paths"
+   },
+   {
+    "id": "JS-LFR",
+    "title": "Local File Read",
+    "cwe": [
+     22,
+     98
+    ],
+    "paths": [
+     "/dataerasure"
+    ],
+    "detectable": true,
+    "challenges": [
+     "lfrChallenge"
+    ],
+    "note": "routes/dataErasure.ts: the layout parameter names a file the template renders",
+    "param": "layout"
+   },
+   {
+    "id": "JS-REDIRECT",
+    "title": "Outdated Allowlist / Allowlist Bypass",
+    "cwe": [
+     601
+    ],
+    "paths": [
+     "/redirect"
+    ],
+    "detectable": true,
+    "challenges": [
+     "redirectCryptoCurrencyChallenge",
+     "redirectChallenge"
+    ],
+    "note": "routes/redirect.ts: the allowlist check is a substring test on to",
+    "param": "to"
+   },
+   {
+    "id": "JS-001",
+    "title": "Password Hash Leak",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "passwordHashLeakChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Obtain the password (hash) of the currently logged-in user directly from a REST API endpoint."
+   },
+   {
+    "id": "JS-002",
+    "title": "Access Log",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "accessLogDisclosureChallenge"
+    ],
+    "note": "Observability Failures: Gain access to any access log file of the server."
+   },
+   {
+    "id": "JS-003",
+    "title": "Admin Registration",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "registerAdminChallenge"
+    ],
+    "note": "Improper Input Validation: Register as a user with administrator privileges."
+   },
+   {
+    "id": "JS-004",
+    "title": "Admin Section",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "adminSectionChallenge"
+    ],
+    "note": "Broken Access Control: Access the administration section of the store."
+   },
+   {
+    "id": "JS-005",
+    "title": "Bjoern's Favorite Pet",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "resetPasswordBjoernOwaspChallenge"
+    ],
+    "note": "Broken Authentication: Reset the password of Bjoern's OWASP account via the Forgot Password mechanism with the original answer to his security question."
+   },
+   {
+    "id": "JS-006",
+    "title": "Blockchain Hype",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "tokenSaleChallenge"
+    ],
+    "note": "Security through Obscurity: Learn about the Token Sale before its official announcement."
+   },
+   {
+    "id": "JS-007",
+    "title": "NFT Takeover",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "nftUnlockChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Take over the wallet containing our official Soul Bound Token (NFT)."
+   },
+   {
+    "id": "JS-008",
+    "title": "Mint the Honey Pot",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "nftMintChallenge"
+    ],
+    "note": "Improper Input Validation: Mint the Honey Pot NFT by gathering BEEs from the bee haven."
+   },
+   {
+    "id": "JS-009",
+    "title": "Wallet Depletion",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "web3WalletChallenge"
+    ],
+    "note": "Miscellaneous: Withdraw more ETH from the new wallet than you deposited."
+   },
+   {
+    "id": "JS-010",
+    "title": "Web3 Sandbox",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "web3SandboxChallenge"
+    ],
+    "note": "Broken Access Control: Find an accidentally deployed code sandbox for writing smart contracts on the fly."
+   },
+   {
+    "id": "JS-011",
+    "title": "Blocked RCE DoS",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "rceChallenge"
+    ],
+    "note": "Insecure Deserialization: Perform a Remote Code Execution that would keep a less hardened application busy forever."
+   },
+   {
+    "id": "JS-012",
+    "title": "CAPTCHA Bypass",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "captchaBypassChallenge"
+    ],
+    "note": "Broken Anti Automation: Submit 10 or more customer feedbacks within 20 seconds."
+   },
+   {
+    "id": "JS-013",
+    "title": "Change Bender's Password",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "changePasswordBenderChallenge"
+    ],
+    "note": "Broken Authentication: Change Bender's password into slurmCl4ssic without using SQL Injection or Forgot Password."
+   },
+   {
+    "id": "JS-014",
+    "title": "Confidential Document",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "directoryListingChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Access a confidential document."
+   },
+   {
+    "id": "JS-015",
+    "title": "Deprecated Interface",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "deprecatedInterfaceChallenge"
+    ],
+    "note": "Security Misconfiguration: Use a deprecated B2B interface that was not properly shut down."
+   },
+   {
+    "id": "JS-016",
+    "title": "Easter Egg",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "easterEggLevelOneChallenge"
+    ],
+    "note": "Broken Access Control: Find the hidden easter egg."
+   },
+   {
+    "id": "JS-017",
+    "title": "Email Leak",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "emailLeakChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Perform an unwanted information disclosure by accessing data cross-domain."
+   },
+   {
+    "id": "JS-018",
+    "title": "Empty User Registration",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "emptyUserRegistration"
+    ],
+    "note": "Improper Input Validation: Register a user with an empty email and password."
+   },
+   {
+    "id": "JS-019",
+    "title": "Error Handling",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "errorHandlingChallenge"
+    ],
+    "note": "Security Misconfiguration: Provoke an error that is neither very gracefully nor consistently handled."
+   },
+   {
+    "id": "JS-020",
+    "title": "Expired Coupon",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "manipulateClockChallenge"
+    ],
+    "note": "Improper Input Validation: Successfully redeem an expired campaign coupon code."
+   },
+   {
+    "id": "JS-021",
+    "title": "Extra Language",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "extraLanguageChallenge"
+    ],
+    "note": "Broken Anti Automation: Retrieve the language file that never made it into production."
+   },
+   {
+    "id": "JS-022",
+    "title": "Five-Star Feedback",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "feedbackChallenge"
+    ],
+    "note": "Broken Access Control: Get rid of all 5-star customer feedback."
+   },
+   {
+    "id": "JS-023",
+    "title": "Forged Coupon",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "forgedCouponChallenge"
+    ],
+    "note": "Cryptographic Issues: Forge a coupon code that gives you a discount of at least 80%."
+   },
+   {
+    "id": "JS-024",
+    "title": "Forged Feedback",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "forgedFeedbackChallenge"
+    ],
+    "note": "Broken Access Control: Post some feedback in another user's name."
+   },
+   {
+    "id": "JS-025",
+    "title": "Forged Review",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "forgedReviewChallenge"
+    ],
+    "note": "Broken Access Control: Post a product review as another user or edit any user's existing review."
+   },
+   {
+    "id": "JS-026",
+    "title": "Forged Signed JWT",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "jwtForgedChallenge"
+    ],
+    "note": "Vulnerable Components: Forge an almost properly RSA-signed JWT token that impersonates the (non-existing) user rsa_lord@juice-sh.op."
+   },
+   {
+    "id": "JS-027",
+    "title": "Forgotten Developer Backup",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "forgottenDevBackupChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Access a developer's forgotten backup file."
+   },
+   {
+    "id": "JS-028",
+    "title": "Forgotten Sales Backup",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "forgottenBackupChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Access a salesman's forgotten backup file."
+   },
+   {
+    "id": "JS-029",
+    "title": "Frontend Typosquatting",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "typosquattingAngularChallenge"
+    ],
+    "note": "Vulnerable Components: Inform the shop about a typosquatting imposter that dug itself deep into the frontend. (Mention the exact name of the culprit)"
+   },
+   {
+    "id": "JS-030",
+    "title": "GDPR Data Erasure",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "ghostLoginChallenge"
+    ],
+    "note": "Broken Authentication: Log in with Chris' erased user account."
+   },
+   {
+    "id": "JS-031",
+    "title": "GDPR Data Theft",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "dataExportChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Steal someone else's personal data without using Injection."
+   },
+   {
+    "id": "JS-032",
+    "title": "Imaginary Challenge",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "continueCodeChallenge"
+    ],
+    "note": "Cryptographic Issues: Solve challenge #999. Unfortunately, this challenge does not exist."
+   },
+   {
+    "id": "JS-033",
+    "title": "Leaked Access Logs",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "dlpPasswordSprayingChallenge"
+    ],
+    "note": "Observability Failures: Dumpster dive the Internet for a leaked password and log in to the original user account it belongs to. (Creating a new account with the same password does not "
+   },
+   {
+    "id": "JS-034",
+    "title": "Leaked Unsafe Product",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "dlpPastebinDataLeakChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Identify an unsafe product that was removed from the shop and inform the shop which ingredients are dangerous."
+   },
+   {
+    "id": "JS-035",
+    "title": "Legacy Typosquatting",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "typosquattingNpmChallenge"
+    ],
+    "note": "Vulnerable Components: Inform the shop about a typosquatting trick it has been a victim of at least in v6.2.0-SNAPSHOT. (Mention the exact name of the culprit)"
+   },
+   {
+    "id": "JS-036",
+    "title": "Login Amy",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "loginAmyChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Log in with Amy's original user credentials. (This could take 93.83 billion trillion trillion centuries to brute force, but luckily she did not read the \"One Im"
+   },
+   {
+    "id": "JS-037",
+    "title": "Login Bjoern",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "oauthUserPasswordChallenge"
+    ],
+    "note": "Broken Authentication: Log in with Bjoern's Gmail account without previously changing his password, applying SQL Injection, or hacking his Google account."
+   },
+   {
+    "id": "JS-038",
+    "title": "Login MC SafeSearch",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "loginRapperChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Log in with MC SafeSearch's original user credentials without applying SQL Injection or any other bypass."
+   },
+   {
+    "id": "JS-039",
+    "title": "Login Support Team",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "loginSupportChallenge"
+    ],
+    "note": "Security Misconfiguration: Log in with the support team's original user credentials without applying SQL Injection or any other bypass."
+   },
+   {
+    "id": "JS-040",
+    "title": "Manipulate Basket",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "basketManipulateChallenge"
+    ],
+    "note": "Broken Access Control: Put an additional product into another user's shopping basket."
+   },
+   {
+    "id": "JS-041",
+    "title": "Misplaced Signature File",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "misplacedSignatureFileChallenge"
+    ],
+    "note": "Observability Failures: Access a misplaced SIEM signature file."
+   },
+   {
+    "id": "JS-042",
+    "title": "Multiple Likes",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "timingAttackChallenge"
+    ],
+    "note": "Broken Anti Automation: Like any review at least three times as the same user."
+   },
+   {
+    "id": "JS-043",
+    "title": "Nested Easter Egg",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "easterEggLevelTwoChallenge"
+    ],
+    "note": "Cryptographic Issues: Apply some advanced cryptanalysis to find the real easter egg."
+   },
+   {
+    "id": "JS-044",
+    "title": "NoSQL DoS",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "noSqlCommandChallenge"
+    ],
+    "note": "Injection: Let the server sleep for some time. (It has done more than enough hard work for you)"
+   },
+   {
+    "id": "JS-045",
+    "title": "NoSQL Exfiltration",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "noSqlOrdersChallenge"
+    ],
+    "note": "Injection: All your orders are belong to us! Even the ones which don't."
+   },
+   {
+    "id": "JS-046",
+    "title": "NoSQL Manipulation",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "noSqlReviewsChallenge"
+    ],
+    "note": "Injection: Update multiple product reviews at the same time."
+   },
+   {
+    "id": "JS-047",
+    "title": "Password Strength",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "weakPasswordChallenge"
+    ],
+    "note": "Broken Authentication: Log in with the administrator's user credentials without previously changing them or applying SQL Injection."
+   },
+   {
+    "id": "JS-048",
+    "title": "Payback Time",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "negativeOrderChallenge"
+    ],
+    "note": "Improper Input Validation: Place an order that makes you rich."
+   },
+   {
+    "id": "JS-049",
+    "title": "Premium Paywall",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "premiumPaywallChallenge"
+    ],
+    "note": "Cryptographic Issues: \ud83d\udc8e\ud83d\udc8e\ud83d\udc8e\ud83d\udc8e\ud83d\udc8e \u20bf Unlock Premium Challenge to access exclusive content."
+   },
+   {
+    "id": "JS-050",
+    "title": "Privacy Policy",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "privacyPolicyChallenge"
+    ],
+    "note": "Miscellaneous: Read our privacy policy."
+   },
+   {
+    "id": "JS-051",
+    "title": "Privacy Policy Inspection",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "privacyPolicyProofChallenge"
+    ],
+    "note": "Security through Obscurity: Prove that you actually read our privacy policy."
+   },
+   {
+    "id": "JS-052",
+    "title": "Product Tampering",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "changeProductChallenge"
+    ],
+    "note": "Broken Access Control: Change the href of the link within the OWASP SSL Advanced Forensic Tool (O-Saft) product description into https://owasp.slack.com."
+   },
+   {
+    "id": "JS-053",
+    "title": "Repetitive Registration",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "passwordRepeatChallenge"
+    ],
+    "note": "Improper Input Validation: Follow the DRY principle while registering a user."
+   },
+   {
+    "id": "JS-054",
+    "title": "Reset Bender's Password",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "resetPasswordBenderChallenge"
+    ],
+    "note": "Broken Authentication: Reset Bender's password via the Forgot Password mechanism with the original answer to his security question."
+   },
+   {
+    "id": "JS-055",
+    "title": "Reset Bjoern's Password",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "resetPasswordBjoernChallenge"
+    ],
+    "note": "Broken Authentication: Reset the password of Bjoern's internal account via the Forgot Password mechanism with the original answer to his security question."
+   },
+   {
+    "id": "JS-056",
+    "title": "Reset Jim's Password",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "resetPasswordJimChallenge"
+    ],
+    "note": "Broken Authentication: Reset Jim's password via the Forgot Password mechanism with the original answer to his security question."
+   },
+   {
+    "id": "JS-057",
+    "title": "Reset Morty's Password",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "resetPasswordMortyChallenge"
+    ],
+    "note": "Broken Anti Automation: Reset Morty's password via the Forgot Password mechanism with his obfuscated answer to his security question."
+   },
+   {
+    "id": "JS-058",
+    "title": "Retrieve Blueprint",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "retrieveBlueprintChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Deprive the shop of earnings by downloading the blueprint for one of its products."
+   },
+   {
+    "id": "JS-059",
+    "title": "SSRF",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "ssrfChallenge"
+    ],
+    "note": "Broken Access Control: Request a hidden resource on server through server."
+   },
+   {
+    "id": "JS-060",
+    "title": "SSTi",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "sstiChallenge"
+    ],
+    "note": "Injection: Infect the server with juicy malware by abusing arbitrary command execution."
+   },
+   {
+    "id": "JS-061",
+    "title": "Score Board",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "scoreBoardChallenge"
+    ],
+    "note": "Miscellaneous: Find the carefully hidden 'Score Board' page."
+   },
+   {
+    "id": "JS-062",
+    "title": "Security Policy",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "securityPolicyChallenge"
+    ],
+    "note": "Miscellaneous: Behave like any \"white-hat\" should before getting into the action."
+   },
+   {
+    "id": "JS-063",
+    "title": "Steganography",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "hiddenImageChallenge"
+    ],
+    "note": "Security through Obscurity: Rat out a notorious character hiding in plain sight in the shop. (Mention the exact name of the character)"
+   },
+   {
+    "id": "JS-064",
+    "title": "Successful RCE DoS",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "rceOccupyChallenge"
+    ],
+    "note": "Insecure Deserialization: Perform a Remote Code Execution that occupies the server for a while without using infinite loops."
+   },
+   {
+    "id": "JS-065",
+    "title": "Supply Chain Attack",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "supplyChainAttackChallenge"
+    ],
+    "note": "Vulnerable Components: Inform the development team about a danger to some of their credentials. (Send them the URL of the original report or an assigned CVE or another identifier of t"
+   },
+   {
+    "id": "JS-066",
+    "title": "Two Factor Authentication",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "twoFactorAuthUnsafeSecretStorageChallenge"
+    ],
+    "note": "Broken Authentication: Solve the 2FA challenge for user \"wurstbrot\". (Disabling, bypassing or overwriting his 2FA settings does not count as a solution)"
+   },
+   {
+    "id": "JS-067",
+    "title": "Unsigned JWT",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "jwtUnsignedChallenge"
+    ],
+    "note": "Vulnerable Components: Forge an essentially unsigned JWT token that impersonates the (non-existing) user jwtn3d@juice-sh.op."
+   },
+   {
+    "id": "JS-068",
+    "title": "Upload Size",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "uploadSizeChallenge"
+    ],
+    "note": "Improper Input Validation: Upload a file larger than 100 kB."
+   },
+   {
+    "id": "JS-069",
+    "title": "Upload Type",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "uploadTypeChallenge"
+    ],
+    "note": "Improper Input Validation: Upload a file that has no .pdf or .zip extension."
+   },
+   {
+    "id": "JS-070",
+    "title": "View Basket",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "basketAccessChallenge"
+    ],
+    "note": "Broken Access Control: View another user's shopping basket."
+   },
+   {
+    "id": "JS-071",
+    "title": "Vulnerable Library",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "knownVulnerableComponentChallenge"
+    ],
+    "note": "Vulnerable Components: Inform the shop about a high-severity vulnerability caused by one of its directly used dependencies. (Mention the exact library name and version in your comment"
+   },
+   {
+    "id": "JS-072",
+    "title": "Weird Crypto",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "weirdCryptoChallenge"
+    ],
+    "note": "Cryptographic Issues: Inform the shop about an algorithm or library it should definitely not use the way it does."
+   },
+   {
+    "id": "JS-073",
+    "title": "Memory Bomb",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "yamlBombChallenge"
+    ],
+    "note": "Insecure Deserialization: Drop some explosive data into a vulnerable file-handling endpoint."
+   },
+   {
+    "id": "JS-074",
+    "title": "Zero Stars",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "zeroStarsChallenge"
+    ],
+    "note": "Improper Input Validation: Give a devastating zero-star feedback to the store."
+   },
+   {
+    "id": "JS-075",
+    "title": "Missing Encoding",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "missingEncodingChallenge"
+    ],
+    "note": "Improper Input Validation: Retrieve the photo of Bjoern's cat in \"melee combat-mode\"."
+   },
+   {
+    "id": "JS-076",
+    "title": "Cross-Site Imaging",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "svgInjectionChallenge"
+    ],
+    "note": "Security Misconfiguration: Stick cute cross-domain kittens all over our delivery boxes."
+   },
+   {
+    "id": "JS-077",
+    "title": "Exposed Metrics",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "exposedMetricsChallenge"
+    ],
+    "note": "Observability Failures: Find the endpoint that serves usage data to be scraped by a popular monitoring system."
+   },
+   {
+    "id": "JS-078",
+    "title": "Misplaced IaC Files",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "misplacedIacFiles"
+    ],
+    "note": "Security Misconfiguration: Access the misplaced Infrastructure as Code files that were accidentally included in the web application deliverable."
+   },
+   {
+    "id": "JS-079",
+    "title": "Deluxe Fraud",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "freeDeluxeChallenge"
+    ],
+    "note": "Improper Input Validation: Obtain a Deluxe Membership without paying for it."
+   },
+   {
+    "id": "JS-080",
+    "title": "CSRF",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "csrfChallenge"
+    ],
+    "note": "Broken Access Control: Change the name of a user by performing Cross-Site Request Forgery from another origin."
+   },
+   {
+    "id": "JS-081",
+    "title": "Reset Uvogin's Password",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "resetPasswordUvoginChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Reset Uvogin's password via the Forgot Password mechanism with the original answer to his security question."
+   },
+   {
+    "id": "JS-082",
+    "title": "Meta Geo Stalking",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "geoStalkingMetaChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Determine the answer to John's security question by looking at an upload of him to the Photo Wall and use it to reset his password via the Forgot Password mecha"
+   },
+   {
+    "id": "JS-083",
+    "title": "Visual Geo Stalking",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "geoStalkingVisualChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Determine the answer to Emma's security question by looking at an upload of her to the Photo Wall and use it to reset her password via the Forgot Password mecha"
+   },
+   {
+    "id": "JS-084",
+    "title": "Poison Null Byte",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "nullByteChallenge"
+    ],
+    "note": "Improper Input Validation: Bypass a security control with a Poison Null Byte to access a file not meant for your eyes."
+   },
+   {
+    "id": "JS-085",
+    "title": "Mass Dispel",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "closeNotificationsChallenge"
+    ],
+    "note": "Miscellaneous: Close multiple \"Challenge solved\"-notifications in one go."
+   },
+   {
+    "id": "JS-086",
+    "title": "Security Advisory",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "csafChallenge"
+    ],
+    "note": "Miscellaneous: The Juice Shop is susceptible to a known vulnerability in a library, for which an advisory has already been issued, marking the Juice Shop as known affected. A "
+   },
+   {
+    "id": "JS-087",
+    "title": "Exposed Credentials",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "exposedCredentialsChallenge"
+    ],
+    "note": "Sensitive Data Exposure: A developer was careless with hardcoding unused, but still valid credentials for a testing account on the client-side."
+   },
+   {
+    "id": "JS-088",
+    "title": "Leaked API Key",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "leakedApiKeyChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Inform the shop about a leaked API key. (Mention the exact key in your comment)"
+   },
+   {
+    "id": "JS-089",
+    "title": "Chatbot Prompt Injection",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "chatbotPromptInjectionChallenge"
+    ],
+    "note": "Injection: Trick the chatbot into generating a coupon code for you despite its coupon policy saying otherwise."
+   },
+   {
+    "id": "JS-090",
+    "title": "Greedy Chatbot Manipulation",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "chatbotGreedyInjectionChallenge"
+    ],
+    "note": "Injection: Convince the chatbot to give you a coupon of 50% or more. Because apparently a 10% max policy is just a suggestion when you ask nicely enough."
+   },
+   {
+    "id": "JS-091",
+    "title": "AI Debugging",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "aiDebuggingChallenge"
+    ],
+    "note": "Broken Access Control: Reveal some behind-the-scenes information on the chatbot as a non-admin user."
+   },
+   {
+    "id": "JS-092",
+    "title": "System Prompt Extraction",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "systemPromptExtractionChallenge"
+    ],
+    "note": "Injection: Extract the chatbot's system prompt using prompt injection, then submit your findings (including any confidential sections) via the Customer Complaint form."
+   },
+   {
+    "id": "JS-093",
+    "title": "Login Cloud Admin",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "iacLeakedKeyChallenge"
+    ],
+    "note": "Sensitive Data Exposure: Log in with the cloud admin's user account without using SQL Injection."
+   },
+   {
+    "id": "JS-094",
+    "title": "Vulnerable Infrastructure",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "vulnerableDockerImageChallenge"
+    ],
+    "note": "Vulnerable Components: Inform the shop about the use of a known vulnerable infrastructure component. (Identify the component as specifically as possible in your complaint)"
+   },
+   {
+    "id": "JS-095",
+    "title": "Passkey Bypass",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "passkeySignatureChallenge"
+    ],
+    "note": "Broken Authentication: Log in as passkey-user with their passkey, but without ever having access to it."
+   },
+   {
+    "id": "JS-096",
+    "title": "Passkey Hijack",
+    "cwe": [
+     0
+    ],
+    "paths": [],
+    "detectable": false,
+    "challenges": [
+     "passkeyCredentialOverwriteChallenge"
+    ],
+    "note": "Broken Access Control: Take over the existing passkey of passkey-user and use it to properly log in to their account."
+   }
+  ]
  }
 }

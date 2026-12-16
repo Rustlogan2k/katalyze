@@ -184,6 +184,23 @@ ARMS: dict[str, dict] = {
     "hybrid_final_v9t": {**HYBRID, "planner": "count", "browse": True, "failure_bonus": 2.0,
                          "custom_clickables": True, "listener_clickables": True,
                          "toggle_clickables": True},
+    # Controls for the December 2026 follow-up studies (written 2026-12-16, before any run of
+    # them; plans at the top of security.yml and seeded-faults.yml). None changes how any
+    # existing arm explores.
+    # - random_v5: uniform random choice over exactly hybrid_final_v5's action space (same
+    #   registry options, same 40-step episodes), so that against hybrid_final_v5 only the
+    #   choice of action differs. The security study's control for "more browsing time".
+    "random_v5": {"kind": "random", "custom_clickables": True, "listener_clickables": True},
+    # - The seeded-fault 2x2 (agent x episode length): RQ4b compared the curiosity agent at
+    #   its published 100-step episodes with hybrid_final_v5 at the default 40. Each arm with
+    #   the other's episode length, nothing else changed.
+    "hybrid_final_v5_ep100": {**HYBRID, "planner": "count", "browse": True,
+                              "failure_bonus": 2.0, "custom_clickables": True,
+                              "listener_clickables": True, "episode_steps": 100},
+    "hybrid_curiosity_v5_pub_ep40": {**HYBRID, "planner": "count", "explore": "curiosity",
+                                     "custom_clickables": True, "listener_clickables": True,
+                                     "learner_params": {"alpha": 0.95, "gamma": 0.65},
+                                     "episode_steps": 40},
     # Bandit tuning (2026-10-26, development apps only, GitHub Actions): the learner on the
     # base of hybrid_final_v5, so the learner is the only difference. Back-off weight and
     # forgetting were never swept before.

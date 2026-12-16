@@ -42,6 +42,46 @@
 #     paths, messages and parameters in ZAP's site tree before the scan; alerts of the
 #     documented classes that match no documented vulnerability, triaged by hand.
 #
+# DECEMBER BATCH. Written 2026-12-16, before any run of it, after the first batches' results
+# (WackoPicko, bWAPP) had been read and before Juice Shop or DVNA was ever scanned:
+#   - Question: is Katalyze's gain from where it chooses to go, or only from browsing for
+#     longer (ZAP's crawlers stop on their own after about 75 of their 1,800 seconds)? And
+#     does it hold beyond WackoPicko?
+#   - Front ends: katalyze (hybrid_final_v5, unchanged), zap (unchanged) and random: the
+#     same browser, action space, 40-step episodes, sign-in and 30-minute budget as katalyze,
+#     choosing actions uniformly at random (arm random_v5 in hybrid/run.py). Scan unchanged
+#     (default policy, at most 60 minutes). ZAP is pinned to 2.17.0, the version of every
+#     earlier run (the image was ghcr.io/zaproxy/zaproxy:stable).
+#   - Applications: WackoPicko and bWAPP as before (a replication: their earlier results
+#     have been read), and two never scanned before, each with its own documented list:
+#       Juice Shop v20.5.0 (NODE_ENV=unsafe: every challenge enabled), 110 documented, 14
+#       detectable (scripts/security/juiceshop_truth.py), unauthenticated;
+#       DVNA (appsecco/dvna:sqlite), 17 documented, 7 detectable, signed in with an account
+#       registered at start-up (every page is behind a sign-in).
+#     Detectable by the fixed class table of bwapp_truth.py (2026-11-26) for both.
+#   - Seeds 10-19 (new; ten runs per front end and application, 120 jobs).
+#   - Matching: the pre-set rule as before, and the strict rule (a matched alert must name
+#     a parameter), now recorded per run from every matched alert (found_strict).
+#   - PRIMARY: the strict rule. For katalyze against zap and katalyze against random: a
+#     stratified permutation test over the four applications (labels permuted within each
+#     application, 100,000 permutations, seed 0) of the mean over applications of the
+#     difference in the mean proportion of detectable documented vulnerabilities found per
+#     run; Holm's correction over the two; two-sided alpha 0.05
+#     (scripts/security/summarize.py --pooled).
+#   - Secondary: the same over Juice Shop and DVNA only (never scanned before); per
+#     application Mann-Whitney U and A12, pre-set and strict rules; the union over runs;
+#     what each front end left in ZAP's site tree (paths, requests, detectable documented
+#     vulnerabilities whose page it reached); unmatched alerts in the documented classes,
+#     triaged by hand.
+#   - Validity: a job whose sign-in or start-up fails is rerun once with the same seed; if it
+#     fails again it is reported as missing, never replaced. A hung explorer is kept (marked,
+#     the scan goes on), as before.
+#   - Harness checks before the batch, not scored: a local check (2026-12-16) that DVNA's
+#     registration and the explorer's sign-in work and that both explorers run on both new
+#     applications (no ZAP, no scan); then one smoke job per front end on Juice Shop and DVNA
+#     with 3-minute navigation and 5-minute scans. A smoke run may change the harness only
+#     if it fails to run, never because of what it found; any such change is disclosed.
+#
 # Every job gets a fresh ZAP (-silent: no update checks, so every run uses the add-ons
 # bundled in the image) and a fresh application container. A push to branch sec-gha runs
 # this plan; each job uploads its result as sec-<app>-<front>-<seed>.
@@ -62,9 +102,9 @@ jobs:
     steps:
       - id: plan
         env:
-          APPS: "bwapp"
-          FRONTS: "katalyze zap"
-          SEEDS: "0 1 2 3 4"
+          APPS: "juiceshop dvna"
+          FRONTS: "katalyze zap random"
+          SEEDS: "0"
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import itertools, json, os
@@ -82,8 +122,8 @@ jobs:
       max-parallel: 20
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
-      EXPLORE_MIN: "30"
-      SCAN_MIN: "60"
+      EXPLORE_MIN: "3"
+      SCAN_MIN: "5"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -98,17 +138,32 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Start the application and ZAP
         run: |
-          read IMAGE HOST < <(python -c "import json,urllib.parse as u; a=json.load(open('configs/security_apps.json'))['${{ matrix.app }}']; print(a['image'], u.urlsplit(a['url']).hostname)")
+          # The application's image, container name (its URL's host), environment (e.g.
+          # Juice Shop's NODE_ENV=unsafe) and start URL, from its spec.
+          python - "${{ matrix.app }}" > app.env <<'EOF'
+          import json, shlex, sys, urllib.parse as u
+          a = json.load(open("configs/security_apps.json"))[sys.argv[1]]
+          env = " ".join(f"-e {shlex.quote(k + '=' + v)}" for k, v in (a.get("env") or {}).items())
+          print(f"IMAGE={shlex.quote(a['image'])}")
+          print(f"HOST={shlex.quote(u.urlsplit(a['url']).hostname)}")
+          print(f"ENVS={shlex.quote(env)}")
+          print(f"URL={shlex.quote(a['url'])}")
+          EOF
+          source app.env
           docker network create sec
-          docker run -d --name "$HOST" --network sec "$IMAGE"
-          docker run -d --name zap --network sec -p 18090:8080 ghcr.io/zaproxy/zaproxy:stable \
+          docker run -d --name "$HOST" --network sec $ENVS "$IMAGE"
+          # Pinned (December batch): every earlier run used 2.17.0 under the "stable" tag.
+          docker run -d --name zap --network sec -p 18090:8080 ghcr.io/zaproxy/zaproxy:2.17.0 \
             zap.sh -daemon -silent -host 0.0.0.0 -port 8080 -config api.disablekey=true \
             -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
           for i in $(seq 1 60); do
             curl -sf -o /dev/null -x http://127.0.0.1:18090 http://zap/JSON/core/view/version/ && echo "ZAP ready" && break
             sleep 5
           done
-          curl -sf -o /dev/null -x http://127.0.0.1:18090 "http://$HOST/" && echo "application ready"
+          # The start URL itself (its port included), retried: Juice Shop takes a while to
+          # start. Not through ZAP, so the wait leaves nothing in its site tree.
+          docker run --rm --network sec curlimages/curl:8.11.1 -s -o /dev/null --retry 60 \
+            --retry-delay 5 --retry-all-errors --max-time 10 -f "$URL" && echo "application ready"
       - name: Run
         env:
           WTA_GIT_COMMIT: ${{ github.sha }}

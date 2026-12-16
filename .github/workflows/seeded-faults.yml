@@ -18,6 +18,27 @@
 #     oracle (not used here) was developed on dutyday, larder and markbook. No exploration
 #     arm was tuned on it.
 #
+# RQ4c, DECEMBER BATCH. Written 2026-12-16, before any run of it, after RQ4b's results had
+# been read (hybrid_curiosity_v5_pub verified 22 of 24 faults over five seeds and
+# hybrid_final_v5 18; stratified log-rank p = 0.011; but at 100-step against 40-step
+# episodes, so agent and episode length were confounded):
+#   - A 2x2 of agent (count-based hybrid_final_v5 / curiosity hybrid_curiosity_v5_pub) by
+#     episode length (40 / 100): the two RQ4b arms and each with the other's episode length,
+#     nothing else changed (hybrid_final_v5_ep100, hybrid_curiosity_v5_pub_ep40 in
+#     hybrid/run.py). Same suite, budget, oracle and protocol as RQ4b.
+#   - Seeds 5-9 (new; RQ4b used 0-4), clean-build control seed 5: 160 + 32 jobs.
+#   - PRIMARY: hybrid_curiosity_v5_pub against hybrid_final_v5_ep100 (both 100-step
+#     episodes), by RQ4b's measures and verdict rule: the median over applications of the
+#     paired difference in restricted mean interactions to the first verified fault, its
+#     application-bootstrap 95% interval (supported if it excludes 0 in the curiosity
+#     agent's favour), and the stratified log-rank test.
+#   - Secondary: the same at 40 steps; each agent's episode-length effect; RQ4b's original
+#     comparison (curiosity at 100 against count-based at 40) replicated on the new seeds.
+#     Descriptive: distinct faults verified over the five seeds, faults per run.
+#   - Analysis: python -m web_testing_agent.hybrid.analyze --runs <dirs> --out <file>
+#     --protocol rq4c-2026-12-16. A failed job is rerun once with the same seed; if it
+#     fails again it is reported as missing.
+#
 # A push to branch faults-gha runs this plan. Each job uploads results and logs as
 # faults-<app>-<arm>-<seed>-<build>.
 name: Seeded faults
@@ -39,9 +60,9 @@ jobs:
       - id: plan
         env:
           APPS: "dutyday markbook sideline skylark larder fosterly tally quizcraft"
-          ARMS: "hybrid_final_v5 hybrid_curiosity_v5_pub random"
-          SEEDS: "0 1 2 3 4"
-          CLEAN_SEED: "0"
+          ARMS: "hybrid_final_v5 hybrid_final_v5_ep100 hybrid_curiosity_v5_pub hybrid_curiosity_v5_pub_ep40"
+          SEEDS: "5 6 7 8 9"
+          CLEAN_SEED: "5"
           BUDGET: "2000"
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"

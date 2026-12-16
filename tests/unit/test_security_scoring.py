@@ -65,8 +65,97 @@ def test_the_study_config_is_well_formed():
         ids = [v["id"] for v in app["vulnerabilities"]]
         assert len(ids) == len(set(ids))
         for vuln in app["vulnerabilities"]:
-            assert vuln["cwe"] and vuln["paths"] and isinstance(vuln["detectable"], bool)
+            assert vuln["cwe"] and isinstance(vuln["detectable"], bool)
+            # A documented-only vulnerability may have no page (DVNA's session secret is
+            # configuration); one the scan can find needs one.
+            if vuln["detectable"]:
+                assert vuln["paths"] or vuln.get("path_pattern"), (name, vuln["id"])
             assert all(p.startswith("/") for p in vuln["paths"])
+            if vuln.get("path_pattern"):
+                re.compile(vuln["path_pattern"])
+
+
+def test_detectability_of_the_new_applications_follows_the_fixed_class_table():
+    # DVNA and Juice Shop (added 2026-12-16) mark a vulnerability detectable exactly when
+    # one of its CWEs belongs to a row of bwapp_truth.CLASSES, written 2026-11-26.
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "bwapp_truth", Path(APPS_FILE).parents[1] / "scripts" / "security" / "bwapp_truth.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    table = {c for _, cwes, detectable in module.CLASSES if detectable for c in cwes}
+    apps = json.loads(Path(APPS_FILE).read_text(encoding="utf-8"))
+    for name in ("dvna", "juiceshop"):
+        for vuln in apps[name]["vulnerabilities"]:
+            assert vuln["detectable"] == bool(set(vuln["cwe"]) & table), (name, vuln["id"])
+    assert sum(v["detectable"] for v in apps["dvna"]["vulnerabilities"]) == 7
+    assert sum(v["detectable"] for v in apps["juiceshop"]["vulnerabilities"]) == 14
+
+
+def test_a_path_pattern_matches_an_endpoint_with_an_id_and_strict_needs_a_parameter():
+    vulns = [{"id": "T", "title": "track", "cwe": [79], "paths": [],
+              "path_pattern": r"/rest/track-order/[^/]+", "detectable": True},
+             {"id": "G", "title": "guestbook", "cwe": [79], "paths": ["/guestbook.php"],
+              "detectable": True}]
+    result = score([alert(79, "http://js:3000/rest/track-order/5267-abc"),
+                    alert(79, "http://js:3000/rest/track-order"),
+                    alert(79, "http://wp/guestbook.php", "comment")], vulns)
+    by = result["by_vulnerability"]
+    assert by["T"]["found"] and not by["T"]["found_strict"]  # the alert names no parameter
+    assert by["G"]["found"] and by["G"]["found_strict"]
+    assert (result["found_detectable"], result["found_detectable_strict"]) == (2, 1)
+    # the bare /rest/track-order (no id) is not the documented endpoint
+    assert len(result["unmatched_in_documented_classes"]) == 1
+
+
+def test_the_strict_rule_reads_every_matched_alert_not_only_the_five_kept():
+    vulns = [{"id": "D", "title": "dom", "cwe": [79], "paths": ["/x.php"], "detectable": True}]
+    alerts = [alert(79, "http://wp/x.php") for _ in range(6)] + [alert(79, "http://wp/x.php", "p")]
+    result = score(alerts, vulns)
+    assert len(result["by_vulnerability"]["D"]["alerts"]) == 5
+    assert result["by_vulnerability"]["D"]["found_strict"]
+
+
+def test_the_random_control_shares_the_explorers_action_space():
+    from web_testing_agent.hybrid.run import ARMS, HybridConfig, _settings
+    from web_testing_agent.security.campaign import RANDOM_ARM
+
+    config = HybridConfig()
+    assert ARMS[RANDOM_ARM]["kind"] == "random"
+    assert _settings(config, ARMS[RANDOM_ARM]) == _settings(config, ARMS["hybrid_final_v5"])
+
+
+def test_the_episode_length_arms_change_only_the_episode_length():
+    from web_testing_agent.hybrid.run import ARMS
+
+    for new, base, steps in (("hybrid_final_v5_ep100", "hybrid_final_v5", 100),
+                             ("hybrid_curiosity_v5_pub_ep40", "hybrid_curiosity_v5_pub", 40)):
+        assert {k: v for k, v in ARMS[new].items() if k != "episode_steps"} == \
+            {k: v for k, v in ARMS[base].items() if k != "episode_steps"}
+        assert ARMS[new]["episode_steps"] == steps
+
+
+def test_juice_shop_challenges_that_share_a_flaw_are_one_entry():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "juiceshop_truth",
+        Path(APPS_FILE).parents[1] / "scripts" / "security" / "juiceshop_truth.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    challenges = [{"key": k, "name": k, "category": "Injection", "description": "d"}
+                  for keys, *_ in module.FLAWS.values() for k in keys]
+    challenges.append({"key": "other", "name": "Other", "category": "Misc",
+                       "description": "<b>x</b>"})
+    vulns = module.build(challenges)
+    login = next(v for v in vulns if v["id"] == "JS-SQLI-LOGIN")
+    assert len(login["challenges"]) == 4 and login["param"] == "email"
+    assert [v["detectable"] for v in vulns].count(True) == len(module.FLAWS)
+    assert vulns[-1] == {"id": "JS-001", "title": "Other", "cwe": [0], "paths": [],
+                         "detectable": False, "challenges": ["other"], "note": "Misc: x"}
+    with pytest.raises(SystemExit):
+        module.build(challenges[1:])  # a challenge of FLAWS missing from this version
 
 
 def test_the_site_root_drops_the_start_pages_path():

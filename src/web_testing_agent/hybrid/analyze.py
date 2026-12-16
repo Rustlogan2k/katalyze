@@ -63,6 +63,21 @@ PROTOCOLS: dict[str, tuple] = {
         ),
         (),
     ),
+    # RQ4c (seeded-faults.yml, written 2026-12-16 before any run of these arms): RQ4b's
+    # curiosity-over-count result compared 100-step with 40-step episodes. A 2x2 of agent x
+    # episode length on fresh seeds; primary: the two agents at the curiosity agent's
+    # published 100 steps. Secondary: the same at 40 steps, each agent's episode-length
+    # effect, and RQ4b's original (confounded) comparison replicated on the new seeds.
+    "rq4c-2026-12-16": (
+        ("hybrid_curiosity_v5_pub", "hybrid_final_v5_ep100"),
+        (
+            ("hybrid_curiosity_v5_pub_ep40", "hybrid_final_v5"),
+            ("hybrid_final_v5_ep100", "hybrid_final_v5"),
+            ("hybrid_curiosity_v5_pub", "hybrid_curiosity_v5_pub_ep40"),
+            ("hybrid_curiosity_v5_pub", "hybrid_final_v5"),
+        ),
+        (),
+    ),
 }
 
 
