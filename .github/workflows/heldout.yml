@@ -64,7 +64,16 @@ env:
   TRACES: >-
     parabank:hybrid_final_v8:1:30 parabank:hybrid_final_v9:1:30 parabank:hybrid_final_v5:1:30
     agilefant:hybrid_final_v9:0:60 agilefant:hybrid_final_v5:1:60 agilefant:hybrid_final_v9:3:60
-  MODE: ${{ inputs.mode || 'trace' }}
+  #
+  # The push plan (CONTROL STUDIES, written 2026-12-17 before any run of them; run in the
+  # public copy of the repository, Rustlogan2k/katalyze): "ours" with random_v5 (uniform
+  # random choice over hybrid_final_v5's actions; defined in hybrid/run.py) on all four
+  # applications, five one-hour runs each (seeds 0-4), as the held-out runs of
+  # hybrid_final_v5 and hybrid_curiosity_v5_pub. Not tuning: no agent changes. Secondary
+  # analysis of the random-control study: per application, random_v5 against those two
+  # agents and WebRLED (scripts/control_study.py, part B). A failed job is rerun once with
+  # the same seed; if it fails again it is reported as missing.
+  MODE: ${{ inputs.mode || 'ours' }}
   WEBRLED_CACHE_KEY: webrled-artifact-1oWr9jGU-1LjwhgvN
 
 jobs:
@@ -82,7 +91,7 @@ jobs:
         env:
           APPS: ${{ inputs.apps || 'timeoff parabank agilefant gadael' }}
           SEEDS: ${{ inputs.seeds || '0 1 2 3 4' }}
-          ARMS: ${{ inputs.arms || 'hybrid_final_v5 hybrid_curiosity_v5_pub' }}
+          ARMS: ${{ inputs.arms || 'random_v5' }}
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os

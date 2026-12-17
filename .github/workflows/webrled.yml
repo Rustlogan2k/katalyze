@@ -25,11 +25,12 @@ on:
         # Runs 11-15: 2026-11-26, for bug finding (RQ4): the same runs again with the
         # application's server log and the run's CPU time and memory kept, which runs 1-10
         # did not record. Coverage of 11-15 is reported beside 1-10, not pooled into it.
+        # Runs 21-23: 2026-12-17, the push plan below (3-hour budget).
         description: "run numbers (space-separated)"
-        default: "11 12 13 14 15"
+        default: "21 22 23"
       time_limit:
         description: "seconds of testing per run (3600 as released)"
-        default: "3600"
+        default: "10800"
 
 permissions:
   contents: read
@@ -66,7 +67,14 @@ jobs:
       - id: plan
         env:
           APPS: ${{ inputs.apps || 'dimeshift pagekit splittypie phoenix retroboard petclinic' }}
-          RUNS: ${{ inputs.runs || '11 12 13 14 15' }}
+          # The push plan (CONTROL STUDIES, written 2026-12-17 before any run of them; run in
+          # the public copy of the repository, Rustlogan2k/katalyze): runs 21-23, three runs
+          # per application with a 3-hour budget (TIME_LIMIT 10800 below, which
+          # run_webrled.sh writes into WebRLED's settings.py; nothing else changes), beside
+          # our agents' 3-hour runs (external-comparison.yml, group 3). A run counts when it
+          # logged the end of its budget and ran at least the budget
+          # (score_webrled.completed). Analysis: scripts/control_study.py, part D.
+          RUNS: ${{ inputs.runs || '21 22 23' }}
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import itertools, json, os
@@ -80,7 +88,9 @@ jobs:
     # The release was verified on Ubuntu 22.04 (its README); its pinned Playwright (1.44)
     # cannot install browser dependencies on 24.04 (ubuntu-latest): libasound2 was renamed.
     runs-on: ubuntu-22.04
-    timeout-minutes: 150
+    # 150 for one-hour runs; 3-hour runs need the budget, readiness and the script's own
+    # kill margin (budget + 20 min).
+    timeout-minutes: 260
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -142,7 +152,7 @@ jobs:
       - name: Run WebRLED
         env:
           APP: ${{ matrix.app }}
-          TIME_LIMIT: ${{ inputs.time_limit || '3600' }}
+          TIME_LIMIT: ${{ inputs.time_limit || '10800' }}
           OUT_DIR: out
           MEASURE_OUT: out/usage.json
         run: |

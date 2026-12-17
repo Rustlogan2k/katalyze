@@ -39,6 +39,23 @@
 #     --protocol rq4c-2026-12-16. A failed job is rerun once with the same seed; if it
 #     fails again it is reported as missing.
 #
+# RQ4d, CONTROL STUDIES. Written 2026-12-17, before any run of it, after RQ4c's results had
+# been read (at equal 100-step episodes the two agents could not be told apart; 100-step
+# episodes were faster for both):
+#   - Arm: random_v5_ep100 (uniform random choice over hybrid_final_v5's actions, 100-step
+#     episodes; hybrid/run.py), nothing else new. Same suite, budget, oracle, protocol and
+#     seeds (5-9, clean-build control seed 5) as RQ4c, so its runs pair with RQ4c's:
+#     40 + 8 jobs. Run in the public copy of the repository (Rustlogan2k/katalyze), on the
+#     same GitHub-hosted runners, after the original repository was made private.
+#   - PRIMARY: hybrid_final_v5_ep100 against random_v5_ep100, by RQ4b's measures and verdict
+#     rule (median paired difference in restricted mean interactions to the first verified
+#     fault, application-bootstrap 95% interval, supported if it excludes 0 in the agent's
+#     favour; stratified log-rank). Secondary: hybrid_curiosity_v5_pub against
+#     random_v5_ep100.
+#   - Analysis: python -m web_testing_agent.hybrid.analyze --runs runs/faults-dec/*
+#     runs/ctl-faults/* --out <file> --protocol rq4d-2026-12-17. A failed job is rerun once
+#     with the same seed; if it fails again it is reported as missing.
+#
 # A push to branch faults-gha runs this plan. Each job uploads results and logs as
 # faults-<app>-<arm>-<seed>-<build>.
 name: Seeded faults
@@ -60,7 +77,7 @@ jobs:
       - id: plan
         env:
           APPS: "dutyday markbook sideline skylark larder fosterly tally quizcraft"
-          ARMS: "hybrid_final_v5 hybrid_final_v5_ep100 hybrid_curiosity_v5_pub hybrid_curiosity_v5_pub_ep40"
+          ARMS: "random_v5_ep100"
           SEEDS: "5 6 7 8 9"
           CLEAN_SEED: "5"
           BUDGET: "2000"

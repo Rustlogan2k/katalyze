@@ -43,20 +43,57 @@ jobs:
           # stopped on 2026-11-10. Seeds 0-4 ran on 8027edf-era code; these run on the current
           # commit (b62afed's hang fix included), disclosed with the results.
           # Earlier plans are in this file's history.
-          ARMS: ${{ inputs.arms || 'hybrid_final_v5 hybrid_curiosity_v5_pub' }}
-          SEEDS: ${{ inputs.seeds || '5 6 7 8 9' }}
+          #
+          # The push plan (CONTROL STUDIES, written 2026-12-17 before any run of them; run in
+          # the public copy of the repository, Rustlogan2k/katalyze, on the same GitHub-hosted
+          # runners, after the original repository was made private). No exploration change:
+          # random_v5 and hybrid_final_v5_ep100 are controls defined in hybrid/run.py, and
+          # hybrid_final_v5 / hybrid_curiosity_v5_pub are unchanged. Groups (PLAN, below):
+          #   1. random_v5: uniform random choice over hybrid_final_v5's actions, 40-step
+          #      episodes; ten 1-hour runs per application (seeds 0-9). Does the explorer's
+          #      choice of action add coverage? Primary: hybrid_final_v5 (the paper's ten
+          #      runs) minus random_v5, six-application average, Welch 95% interval.
+          #   2. hybrid_final_v5_ep100: five 1-hour runs per application (seeds 0-4). Do the
+          #      100-step episodes that find seeded faults sooner (RQ4c) cost coverage?
+          #      Secondary: hybrid_final_v5_ep100 minus hybrid_final_v5.
+          #   3. hybrid_final_v5 and hybrid_curiosity_v5_pub for 3 hours (10,800 s), three runs
+          #      per application (seeds 20-22), with WebRLED's three 3-hour runs (webrled.yml).
+          #      Does learning pay off with a longer budget? Primary: hybrid_curiosity_v5_pub
+          #      minus hybrid_final_v5 at 3 hours; secondary: hybrid_final_v5 minus WebRLED.
+          #   All six applications, none chosen. Analysis: scripts/control_study.py (its
+          #   docstring fixes every comparison and verdict). A failed job is rerun once with
+          #   the same seed; if it fails again it is reported as missing.
+          # Each group is "arms;seeds;seconds"; groups are separated by "|".
+          PLAN: >-
+            random_v5;0 1 2 3 4 5 6 7 8 9;3600 |
+            hybrid_final_v5_ep100;0 1 2 3 4;3600 |
+            hybrid_final_v5 hybrid_curiosity_v5_pub;20 21 22;10800
+          ARMS: ${{ inputs.arms }}
+          SEEDS: ${{ inputs.seeds }}
+          BUDGET: ${{ inputs.time_budget || '3600' }}
         run: |
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import itertools, json, os
-          runs = [{"app": a, "arm": r, "seed": s} for a, r, s in itertools.product(
-              os.environ["APPS"].split(), os.environ["ARMS"].split(), os.environ["SEEDS"].split())]
+          if os.environ["ARMS"]:  # started by hand: one group from the inputs
+              groups = [(os.environ["ARMS"], os.environ["SEEDS"] or "0", os.environ["BUDGET"])]
+          else:
+              groups = [tuple(part.strip() for part in group.split(";"))
+                        for group in os.environ["PLAN"].split("|")]
+          runs = []
+          for arms, seeds, budget in groups:
+              # Job limit: the budget, the runner's own limit (budget + readiness + 15 min)
+              # and setup, rounded up.
+              timeout = int(budget) // 60 + 60
+              runs += [{"app": a, "arm": r, "seed": s, "budget": budget, "timeout": timeout}
+                       for a, r, s in itertools.product(
+                           os.environ["APPS"].split(), arms.split(), seeds.split())]
           print("matrix=" + json.dumps({"include": runs}))
           EOF
 
   run:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: ${{ matrix.timeout }}
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -88,7 +125,7 @@ jobs:
             python -m web_testing_agent.hybrid.external --out-dir runs/ext-eval-gha \
             --apps-file configs/external_apps.json --apps ${{ matrix.app }} \
             --arms ${{ matrix.arm }} --seeds ${{ matrix.seed }} --workers 1 \
-            --time-budget ${{ inputs.time_budget || '3600' }}
+            --time-budget ${{ matrix.budget }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

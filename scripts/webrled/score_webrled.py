@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from web_testing_agent.hybrid.metrics import IstanbulCollector
@@ -40,16 +41,38 @@ def own_report(html: str) -> dict:
             for pct, label, hit, total in _REPORT.findall(html)}
 
 
+def completed(meta: dict, log: str) -> bool:
+    """Whether a run used its whole time budget.
+
+    Complete when WebRLED logged the end of its time budget. It sometimes exits 1 after that,
+    while shutting down ("Event loop is closed"); the coverage then already spans the run.
+    One-hour runs (every run before 2026-12-17) are judged exactly as before, by the line
+    "Reached 1 hours.". Other budgets (the 3-hour runs, rule written 2026-12-17 before any of
+    them): an end-of-budget line with any number of hours, and a start-to-finish time of at
+    least the budget, so that an hourly line from a run that died early does not count.
+    """
+    limit = int(meta.get("time_limit_s", 3600))
+    if limit == 3600:
+        return "Reached 1 hours." in log
+    if not re.search(r"Reached [\d.]+ hours\.", log):
+        return False
+    try:
+        started = datetime.fromisoformat(meta["started"].replace("Z", "+00:00"))
+        finished = datetime.fromisoformat(meta["finished"].replace("Z", "+00:00"))
+    except (KeyError, ValueError):
+        return False
+    return (finished - started).total_seconds() >= limit
+
+
 def score(folder: Path) -> dict:
     meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     collector = IstanbulCollector()
     collector.merge(snapshot(json.loads((folder / "coverage.json").read_text(encoding="utf-8"))))
     html = folder / "coverage.html"
     run = int(re.search(r"run-(\d+)", folder.name).group(1)) if "run-" in folder.name else 1
-    # Complete when WebRLED logged the end of its time budget. It sometimes exits 1 after that,
-    # while shutting down ("Event loop is closed"); the coverage then already spans the run.
     log = folder / "webrled.log"
-    reached = log.exists() and "Reached 1 hours." in log.read_text(encoding="utf-8", errors="replace")
+    text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
+    reached = completed(meta, text)
     return {
         "job": {"arm": "webrled", "app": meta["app"], "seed": run - 1, "kind": "external"},
         "status": "ok" if reached else "error",

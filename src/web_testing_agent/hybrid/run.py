@@ -201,6 +201,11 @@ ARMS: dict[str, dict] = {
                                      "custom_clickables": True, "listener_clickables": True,
                                      "learner_params": {"alpha": 0.95, "gamma": 0.65},
                                      "episode_steps": 40},
+    # - random_v5_ep100 (written 2026-12-17, before any run of it; plan at the top of
+    #   seeded-faults.yml): random_v5 with 100-step episodes, the seeded-fault control at the
+    #   episode length RQ4c found faster for both agents. Nothing else changed.
+    "random_v5_ep100": {"kind": "random", "custom_clickables": True, "listener_clickables": True,
+                        "episode_steps": 100},
     # Bandit tuning (2026-10-26, development apps only, GitHub Actions): the learner on the
     # base of hybrid_final_v5, so the learner is the only difference. Back-off weight and
     # forgetting were never swept before.

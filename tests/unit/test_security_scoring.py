@@ -124,13 +124,16 @@ def test_the_random_control_shares_the_explorers_action_space():
     config = HybridConfig()
     assert ARMS[RANDOM_ARM]["kind"] == "random"
     assert _settings(config, ARMS[RANDOM_ARM]) == _settings(config, ARMS["hybrid_final_v5"])
+    assert _settings(config, ARMS["random_v5_ep100"]) == \
+        _settings(config, ARMS["hybrid_final_v5_ep100"])
 
 
 def test_the_episode_length_arms_change_only_the_episode_length():
     from web_testing_agent.hybrid.run import ARMS
 
     for new, base, steps in (("hybrid_final_v5_ep100", "hybrid_final_v5", 100),
-                             ("hybrid_curiosity_v5_pub_ep40", "hybrid_curiosity_v5_pub", 40)):
+                             ("hybrid_curiosity_v5_pub_ep40", "hybrid_curiosity_v5_pub", 40),
+                             ("random_v5_ep100", "random_v5", 100)):
         assert {k: v for k, v in ARMS[new].items() if k != "episode_steps"} == \
             {k: v for k, v in ARMS[base].items() if k != "episode_steps"}
         assert ARMS[new]["episode_steps"] == steps

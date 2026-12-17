@@ -78,6 +78,15 @@ PROTOCOLS: dict[str, tuple] = {
         ),
         (),
     ),
+    # RQ4d (seeded-faults.yml, written 2026-12-17 before any run of random_v5_ep100): is either
+    # agent better than random choice over the same actions at the same 100-step episodes?
+    # Runs: RQ4c's (seeds 5-9) with random_v5_ep100 on the same seeds. Primary: the
+    # count-based explorer against random; secondary: the curiosity agent against random.
+    "rq4d-2026-12-17": (
+        ("hybrid_final_v5_ep100", "random_v5_ep100"),
+        (("hybrid_curiosity_v5_pub", "random_v5_ep100"),),
+        (),
+    ),
 }
 
 
