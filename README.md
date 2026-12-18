@@ -332,6 +332,13 @@ $PY -m web_testing_agent.hybrid.analyze --runs runs/faults-final/* --out <dir ou
 # RQ4 follow-up: agent x episode length on the seeded faults (protocol fixed before the runs)
 $PY -m web_testing_agent.hybrid.analyze --runs runs/faults-dec/* --out <dir outside the repo> \
     --protocol rq4c-2026-12-16
+# Control studies (plans fixed before the runs): random choice, 100-step episodes and 3-hour
+# runs on coverage (main and held-out); then the post-hoc checks, kept apart
+$PY scripts/control_study.py
+$PY scripts/control_study_posthoc.py
+# ... and random at 100-step episodes on the seeded faults
+$PY -m web_testing_agent.hybrid.analyze --runs runs/faults-dec/* runs/ctl-faults/* \
+    --out <dir outside the repo> --protocol rq4d-2026-12-17
 # Security study tables (WackoPicko, bWAPP)
 $PY scripts/security/summarize.py runs/sec-final --app wackopicko
 $PY scripts/security/summarize.py runs/sec-final-bwapp2 --app bwapp

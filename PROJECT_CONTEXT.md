@@ -9,7 +9,7 @@ Last updated: 2026-11-30.
 
 ---
 
-## 0. Read this first — where the project stands (2026-12-16)
+## 0. Read this first — where the project stands (2026-12-18)
 
 > **All experiments are complete (2026-11-30).** This box supersedes the 2026-10-26 box
 > below, which is kept as history. Exploration tuning stopped on 2026-11-10 (owner's decision);
@@ -68,6 +68,27 @@ Last updated: 2026-11-30.
 >     Katalyze everywhere. The gain is a browser working the forms, not the exploration
 >     strategy. One job (Juice Shop, random, seed 13) failed at start-up (apt 403) and was
 >     rerun once with the same seed, as the protocol says.
+> - **Control studies** (2026-12-17; plans, primaries and analysis fixed before any run in the
+>   workflow files, `scripts/control_study.py` and protocol `rq4d-2026-12-17`; new seeds; run
+>   in the public copy of the repository; results in `runs/ctl-*`, `runs/control-study.txt`):
+>   - Random choice over `_v5`'s action layer (`random_v5`, 10 one-hour runs per main app):
+>     55.3%. PRIMARY `_v5` - random +7.63 points (95% CI [+4.38, +10.87]), supported; `_pub`
+>     - random +7.50; random - WebRLED -8.65. Petclinic carries much of it (random 20-85%);
+>     without it (post hoc, `scripts/control_study_posthoc.py`) +2.95 [+1.66, +4.24]. On
+>     Pagekit random equals `_v5` (35.0 vs 34.5).
+>   - Held-out, random (5 runs): ParaBank 20.6, Agilefant 41.8 (n=4), Gadael 41.3, Time Off
+>     38.3 (n=4); level with `_v5`/`_pub` on the first three, above WebRLED on Agilefant. Time
+>     Off seed 0 crashed the app (import form) in both attempts; Agilefant seed 4 hung the
+>     harness after an off-site Google Forms tab in both attempts (missing).
+>   - `_v5` with 100-step episodes: 62.69%, -0.26 [-1.46, +0.95] against 40 steps (bound
+>     1.25): episode length does not change coverage.
+>   - Three-hour runs (3 per app): PRIMARY `_pub` - `_v5` +0.99 [-0.79, +2.78], inconclusive
+>     (65.52 vs 64.52%). WebRLED's released loop stopped itself after 103 episodes (1.9-2.8 h)
+>     on five apps, so the planned comparison with it was not made; post hoc, counting those
+>     runs, WebRLED 65.93%, `_v5` -1.41 [-3.09, +0.26], `_pub` -0.42 [-2.30, +1.47].
+>   - Seeded faults, random at 100-step episodes (seeds 5-9): PRIMARY `_v5_ep100` - random
+>     median dRMST -438 [-947, -16], 7/8 apps, log-rank p = 0.013, supported; `_pub` -
+>     random -371 [-946, +227], inconclusive.
 > - **Papers:** an empirical study of the above and a separate security paper, kept outside
 >   this repository until submission.
 >
